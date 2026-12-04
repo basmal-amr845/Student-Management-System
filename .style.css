@@ -1,50 +1,246 @@
-body {
-    background: #fdf2f6;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    color: #3a2147;
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
 }
 
-h1 { color: #6f3a8f; font-weight: 700; }
-h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f8eafa, #fcecf3);
+    font-family: 'Cairo', Tahoma, Arial, sans-serif;
+    color: #39234b;
+}
 
-.main-container { max-width: 760px; padding-bottom: 3rem; }
+.main-container {
+    max-width: 850px;
+    padding-top: 35px;
+    padding-bottom: 35px;
+}
+
+header {
+    margin-bottom: 28px;
+}
+
+h1 {
+    color: #75439a;
+    font-weight: 800;
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #8b7598;
+    font-size: 0.95rem;
+}
 
 .custom-card {
-    border: none;
-    border-radius: 14px;
-    padding: 1.4rem;
-    margin-bottom: 1.2rem;
-    box-shadow: 0 3px 12px rgba(111, 58, 143, 0.12);
+    background: #ffffff;
+    border: 1px solid #f0e2f3;
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 25px rgba(105, 61, 132, 0.09);
+}
+
+.custom-card h2 {
+    color: #75439a;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.form-label {
+    color: #59436a;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    min-height: 48px;
+    border: 1px solid #e5d6eb;
+    border-radius: 12px;
+    background-color: #fdfbfe;
 }
 
 .form-control:focus {
-    border-color: #8a4fd0;
-    box-shadow: 0 0 0 0.2rem rgba(138, 79, 208, 0.2);
+    border-color: #9864bd;
+    box-shadow: 0 0 0 3px rgba(152, 100, 189, 0.15);
 }
 
-.btn-main { background: #8a4fd0; color: #fff; }
-.btn-main:hover { background: #6d36b3; color: #fff; }
-.btn-mercy { background: #f6c9dc; color: #3a2147; }
-.btn-mercy:hover { background: #f0b3cd; color: #3a2147; }
+.btn {
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.btn-main {
+    background: #8652ad;
+    color: white;
+}
+
+.btn-main:hover {
+    background: #6f3f94;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-mercy {
+    background: #f5c9dc;
+    color: #63334f;
+}
+
+.btn-mercy:hover {
+    background: #edafca;
+    color: #63334f;
+    transform: translateY(-2px);
+}
 
 #errorMessage {
-    margin-top: 1rem;
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    background: #fde0e4;
-    color: #b02a3f;
-    font-weight: 600;
+    display: none;
+    margin-top: 15px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: #fde5e8;
+    color: #b4233d;
+    font-weight: 700;
 }
-#errorMessage:empty { display: none; }
 
-.student-item { border-inline-start: 5px solid #ccc; }
-.student-item.pass { border-inline-start-color: #4fb98a; }
-.student-item.mercy { border-inline-start-color: #e3a52b; }
-.student-item.fail { border-inline-start-color: #e0566c; }
-
-.badge-level { font-size: 0.85rem; color: #6f5a7a; }
-
-@media (max-width: 480px) {
-    .custom-card { padding: 1rem; }
+#errorMessage:not(:empty) {
+    display: block;
 }
-.boosted { color: #1f8a5b; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    background: #f8f1fb;
+    border: 1px solid #eee0f4;
+    border-radius: 14px;
+    padding: 15px 8px;
+    text-align: center;
+}
+
+.stat-box span {
+    display: block;
+    color: #80698e;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+
+.stat-box strong {
+    display: block;
+    color: #75439a;
+    font-size: 1.4rem;
+}
+
+#studentsContainer {
+    gap: 10px;
+    border: none;
+}
+
+.student-item {
+    padding: 15px;
+    border: 1px solid #eee4f2 !important;
+    border-right: 5px solid #b69ac8 !important;
+    border-radius: 12px !important;
+    background: #fff;
+}
+
+.student-item.pass {
+    border-right-color: #43a77a !important;
+}
+
+.student-item.mercy {
+    border-right-color: #e2a32f !important;
+}
+
+.student-item.fail {
+    border-right-color: #df6275 !important;
+}
+
+.student-name {
+    color: #58346f;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.student-details {
+    color: #796b83;
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.section-description {
+    color: #806e89;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+.report-box {
+    padding: 18px;
+    border-radius: 13px;
+    background: #f8f1fb;
+    border: 1px solid #eadcf1;
+    line-height: 2;
+}
+
+.report-box h3 {
+    color: #75439a;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.report-box ul {
+    padding-right: 22px;
+}
+
+.report-average {
+    color: #29865e;
+    font-weight: 800;
+}
+
+footer {
+    text-align: center;
+    color: #927da0;
+    font-size: 0.85rem;
+    padding: 10px;
+}
+
+@media (max-width: 576px) {
+    .main-container {
+        padding: 20px 12px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    .custom-card {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .stats {
+        gap: 7px;
+    }
+
+    .stat-box {
+        padding: 12px 5px;
+    }
+
+    .stat-box span {
+        font-size: 0.75rem;
+    }
+
+    .stat-box strong {
+        font-size: 1.15rem;
+    }
+}
