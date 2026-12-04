@@ -1,7 +1,6 @@
-// ==============================
-// كلاس الطالب (الكبسلة وحماية البيانات)
-// ==============================
+// كلاس الطالب
 class Student {
+
     #name;
     #subject1;
     #subject2;
@@ -16,48 +15,82 @@ class Student {
         this.attendance = attendance;
     }
 
-    // حارس الأمان: يرفض الفراغ، النص، وأي رقم أقل من 0 أو أكبر من 100
-    static validate(value, label) {
-        const text = String(value).trim();
-        if (text === "" || isNaN(text) || Number(text) < 0 || Number(text) > 100) {
-            throw new Error(label + " لازم تكون رقم من 0 إلى 100");
-        }
-        return Number(text);
-    }
-
+    // التحقق من اسم الطالب
     set name(value) {
-        if (!String(value).trim()) {
-            throw new Error("من فضلك اكتب اسم الطالب");
+        if (!value || value.trim() === "") {
+            throw new Error("من فضلك أدخلي اسم الطالب");
         }
-        this.#name = String(value).trim();
+
+        this.#name = value.trim();
     }
-    get name() { return this.#name; }
 
-    set subject1(value) { this.#subject1 = Student.validate(value, "درجة المادة الأولى"); }
-    get subject1() { return this.#subject1; }
+    get name() {
+        return this.#name;
+    }
 
-    set subject2(value) { this.#subject2 = Student.validate(value, "درجة المادة الثانية"); }
-    get subject2() { return this.#subject2; }
+    // التحقق من أن الدرجة رقم من 0 إلى 100
+    validateNumber(value, fieldName) {
+        if (value === "" || value === null || value === undefined) {
+            throw new Error(`من فضلك أدخلي ${fieldName}`);
+        }
 
-    set subject3(value) { this.#subject3 = Student.validate(value, "درجة المادة الثالثة"); }
-    get subject3() { return this.#subject3; }
+        const number = Number(value);
 
-    set attendance(value) { this.#attendance = Student.validate(value, "نسبة الحضور"); }
-    get attendance() { return this.#attendance; }
+        if (!Number.isFinite(number)) {
+            throw new Error(`${fieldName} يجب أن تكون رقمًا`);
+        }
 
-    get average() {
+        if (number < 0 || number > 100) {
+            throw new Error(`${fieldName} يجب أن تكون بين 0 و100`);
+        }
+
+        return number;
+    }
+
+    set subject1(value) {
+        this.#subject1 = this.validateNumber(value, "درجة المادة الأولى");
+    }
+
+    get subject1() {
+        return this.#subject1;
+    }
+
+    set subject2(value) {
+        this.#subject2 = this.validateNumber(value, "درجة المادة الثانية");
+    }
+
+    get subject2() {
+        return this.#subject2;
+    }
+
+    set subject3(value) {
+        this.#subject3 = this.validateNumber(value, "درجة المادة الثالثة");
+    }
+
+    get subject3() {
+        return this.#subject3;
+    }
+
+    set attendance(value) {
+        this.#attendance = this.validateNumber(value, "نسبة الحضور");
+    }
+
+    get attendance() {
+        return this.#attendance;
+    }
+
+    // حساب متوسط درجات الطالب
+    getAverage() {
         return (this.#subject1 + this.#subject2 + this.#subject3) / 3;
     }
 }
 
-// ==============================
-// المصفوفة وعناصر الصفحة
-// ==============================
-let studentsList = [];
 
-// المتوسطات بعد الرأفة (الطالب ← متوسطه الجديد)
-let mercyAverages = new Map();
+// مصفوفة الطلاب
+const studentsList = [];
 
+
+// عناصر الصفحة
 const studentNameInput = document.getElementById("studentName");
 const subject1Input = document.getElementById("subject1");
 const subject2Input = document.getElementById("subject2");
@@ -67,59 +100,116 @@ const attendanceInput = document.getElementById("attendance");
 const addStudentBtn = document.getElementById("addStudentBtn");
 const mercyBtn = document.getElementById("mercyBtn");
 
-const studentsContainer = document.getElementById("studentsContainer");
 const errorMessage = document.getElementById("errorMessage");
+const studentsContainer = document.getElementById("studentsContainer");
 const finalReport = document.getElementById("finalReport");
 
-const allInputs = [studentNameInput, subject1Input, subject2Input, subject3Input, attendanceInput];
+const totalStudentsElement = document.getElementById("totalStudents");
+const passedStudentsElement = document.getElementById("passedStudents");
+const generalAverageElement = document.getElementById("generalAverage");
 
-// تمنع أي HTML يكتبه المستخدم في الاسم من التنفيذ
-function escapeHTML(text) {
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// تحديث الإحصائيات
+function updateStatistics() {
+
+    const totalStudents = studentsList.length;
+
+    const passedStudents = studentsList.filter(student => {
+        return student.getAverage() >= 50;
+    }).length;
+
+    const totalAverage = studentsList.reduce((sum, student) => {
+        return sum + student.getAverage();
+    }, 0);
+
+    const generalAverage = totalStudents > 0
+        ? totalAverage / totalStudents
+        : 0;
+
+    totalStudentsElement.textContent = totalStudents;
+    passedStudentsElement.textContent = passedStudents;
+    generalAverageElement.textContent = generalAverage.toFixed(2);
 }
 
-// لون الطالب حسب المتوسط
-function getLevel(average) {
-    if (average >= 50) return { css: "pass", label: "ناجح" };
-    if (average >= 40) return { css: "mercy", label: "على الحافة" };
-    return { css: "fail", label: "راسب" };
-}
 
-// ==============================
 // عرض الطلاب
-// ==============================
 function displayStudents() {
+
+    studentsContainer.innerHTML = "";
+
     if (studentsList.length === 0) {
-        studentsContainer.innerHTML = `<li class="list-group-item text-muted">لسه مفيش طلاب</li>`;
+        const emptyMessage = document.createElement("li");
+
+        emptyMessage.className = "list-group-item text-center text-muted";
+        emptyMessage.textContent = "لا يوجد طلاب حتى الآن";
+
+        studentsContainer.appendChild(emptyMessage);
+
+        updateStatistics();
         return;
     }
 
-    studentsContainer.innerHTML = studentsList.map(function (student, index) {
-        const level = getLevel(student.average);
-        const boosted = mercyAverages.get(student);
-        return `
-            <li class="list-group-item student-item ${level.css}">
-                <div class="d-flex justify-content-between">
-                    <strong>${index + 1}. ${escapeHTML(student.name)}</strong>
-                    <span class="badge-level">${level.label}</span>
-                </div>
-                <small>
-                    المادة 1: ${student.subject1} | المادة 2: ${student.subject2} |
-                    المادة 3: ${student.subject3} | الحضور: ${student.attendance}%
-                </small>
-                <div>
-                    المتوسط: <strong>${student.average.toFixed(2)}</strong>
-                    ${boosted !== undefined ? `← بعد الرأفة: <strong class="boosted">${boosted.toFixed(2)}</strong>` : ""}
-                </div>
-            </li>`;
-    }).join("");
+    studentsList.forEach(student => {
+
+        const average = student.getAverage();
+
+        let status = "راسب";
+        let statusClass = "fail";
+
+        if (average >= 50) {
+            status = "ناجح";
+            statusClass = "pass";
+        } else if (average >= 40) {
+            status = "يحتاج إلى لجنة الرأفة";
+            statusClass = "mercy";
+        }
+
+        const studentItem = document.createElement("li");
+        studentItem.className = `list-group-item student-item ${statusClass}`;
+
+        const nameElement = document.createElement("div");
+        nameElement.className = "student-name";
+        nameElement.textContent = student.name;
+
+        const detailsElement = document.createElement("div");
+        detailsElement.className = "student-details";
+
+        detailsElement.textContent =
+            `المادة الأولى: ${student.subject1} | ` +
+            `المادة الثانية: ${student.subject2} | ` +
+            `المادة الثالثة: ${student.subject3} | ` +
+            `الحضور: ${student.attendance}% | ` +
+            `المتوسط: ${average.toFixed(2)} | ` +
+            `الحالة: ${status}`;
+
+        studentItem.appendChild(nameElement);
+        studentItem.appendChild(detailsElement);
+
+        studentsContainer.appendChild(studentItem);
+    });
+
+    updateStatistics();
 }
 
-// ==============================
-// إضافة طالب
-// ==============================
-addStudentBtn.onclick = function () {
+
+// تفريغ الحقول
+function clearInputs() {
+    studentNameInput.value = "";
+    subject1Input.value = "";
+    subject2Input.value = "";
+    subject3Input.value = "";
+    attendanceInput.value = "";
+}
+
+
+// إضافة طالب جديد
+addStudentBtn.addEventListener("click", function () {
+
+    errorMessage.textContent = "";
+    finalReport.innerHTML = "";
+
     try {
+
         const student = new Student(
             studentNameInput.value,
             subject1Input.value,
@@ -129,79 +219,109 @@ addStudentBtn.onclick = function () {
         );
 
         studentsList.push(student);
-        mercyAverages.clear();
+
         displayStudents();
 
-        errorMessage.textContent = "";
-        finalReport.innerHTML = "";
-        allInputs.forEach(function (input) { input.value = ""; });
-        studentNameInput.focus();
+        clearInputs();
 
     } catch (error) {
-        errorMessage.textContent = error.message;
-    }
-};
 
-// مسح رسالة الخطأ بمجرد ما المستخدم يبدأ يكتب
-allInputs.forEach(function (input) {
-    input.addEventListener("input", function () {
-        errorMessage.textContent = "";
-    });
+        errorMessage.textContent = error.message;
+
+    }
+
 });
 
-// ==============================
-// لجنة الرأفة
-// ==============================
-mercyBtn.onclick = function () {
-    if (studentsList.length === 0) {
-        finalReport.innerHTML = `<p class="text-muted mb-0">أضف طلاب الأول عشان نعمل التقرير</p>`;
-        return;
-    }
 
-    // Filter: الطلاب اللي متوسطهم من 40 إلى 49
-    const weakStudents = studentsList.filter(function (student) {
-        return student.average >= 40 && student.average < 50;
+// تفعيل لجنة الرأفة
+mercyBtn.addEventListener("click", function () {
+
+    finalReport.innerHTML = "";
+
+    // استخراج الطلاب الذين متوسطهم من 40 إلى 49
+    const studentsInMercy = studentsList.filter(student => {
+        const average = student.getAverage();
+
+        return average >= 40 && average <= 49;
     });
 
-    // Map: إضافة 5 درجات رأفة (بحد أقصى 100)
-    const updated = weakStudents.map(function (student) {
+    // إضافة 5 درجات رأفة إلى متوسط كل طالب
+    const updatedStudents = studentsInMercy.map(student => {
+
         return {
             name: student.name,
-            oldAverage: student.average,
-            newAverage: Math.min(student.average + 5, 100)
+            newAverage: student.getAverage() + 5
         };
+
     });
 
-    // Reduce: مجموع المتوسطات الجديدة
-    const total = updated.reduce(function (sum, student) {
+    // حساب مجموع المتوسطات بعد إضافة درجات الرأفة
+    const totalUpdatedAverages = updatedStudents.reduce((sum, student) => {
         return sum + student.newAverage;
     }, 0);
 
-    // منع القسمة على صفر
-    const generalAverage = updated.length > 0 ? total / updated.length : 0;
+    // الحماية من القسمة على صفر
+    const generalAverage = updatedStudents.length > 0
+        ? totalUpdatedAverages / updatedStudents.length
+        : 0;
 
-    // تطبيق الرأفة على القائمة نفسها
-    mercyAverages = new Map(weakStudents.map(function (student, i) {
-        return [student, updated[i].newAverage];
-    }));
-    displayStudents();
+    // إنشاء التقرير
+    const reportTitle = document.createElement("h3");
+    reportTitle.textContent = "تقرير لجنة الرأفة";
 
-    const names = updated.length > 0
-        ? updated.map(function (student) { return escapeHTML(student.name); }).join("، ")
-        : "لا يوجد";
+    const countParagraph = document.createElement("p");
+    countParagraph.textContent =
+        `عدد الطلاب المتعثرين: ${updatedStudents.length}`;
 
-    const details = updated.map(function (student) {
-        return `<li>${escapeHTML(student.name)}: ${student.oldAverage.toFixed(2)} ← ${student.newAverage.toFixed(2)}</li>`;
-    }).join("");
+    const namesTitle = document.createElement("p");
+    namesTitle.textContent = "أسماء الطلاب ودرجاتهم بعد الرأفة:";
 
-    finalReport.innerHTML = `
-        <h5>التقرير النهائي</h5>
-        <p>عدد الطلاب المتعثرين: <strong>${updated.length}</strong></p>
-        <p>الأسماء: <strong>${names}</strong></p>
-        <p>المتوسط العام بعد الرأفة: <strong>${generalAverage.toFixed(2)}</strong></p>
-        ${details ? `<ul>${details}</ul>` : `<p class="text-muted">مفيش طالب متوسطه من 40 لـ 49.99</p>`}
-    `;
-};
+    const namesList = document.createElement("ul");
 
-// عرض أولي للقائمة
+    updatedStudents.forEach(student => {
+
+        const listItem = document.createElement("li");
+
+        listItem.textContent =
+            `${student.name} - المتوسط الجديد: ${student.newAverage.toFixed(2)}`;
+
+        namesList.appendChild(listItem);
+
+    });
+
+    const averageParagraph = document.createElement("p");
+    averageParagraph.className = "report-average";
+
+    averageParagraph.textContent =
+        `المتوسط العام بعد التعديل: ${generalAverage.toFixed(2)}`;
+
+    const reportBox = document.createElement("div");
+    reportBox.className = "report-box";
+
+    reportBox.appendChild(reportTitle);
+    reportBox.appendChild(countParagraph);
+
+    if (updatedStudents.length > 0) {
+
+        reportBox.appendChild(namesTitle);
+        reportBox.appendChild(namesList);
+        reportBox.appendChild(averageParagraph);
+
+    } else {
+
+        const noStudentsMessage = document.createElement("p");
+
+        noStudentsMessage.textContent =
+            "لا يوجد طلاب تنطبق عليهم شروط لجنة الرأفة.";
+
+        reportBox.appendChild(noStudentsMessage);
+
+    }
+
+    finalReport.appendChild(reportBox);
+
+});
+
+
+// عرض القائمة عند فتح الصفحة
 displayStudents();
